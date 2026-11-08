@@ -430,7 +430,7 @@ int BestMoveFinder::negamax(usefull& ss, int depth, GameState& state, int alpha,
     if (!excludedMove && ttHit) {
         int lastEval = transposition.storedScore(alpha, beta, ttEntry, rootDist);
         if (lastEval != INVALID) {
-            if (!isPV && ttEntry.depth >= depth)
+            if (!isPV && ttEntry.depth >= depth && state.rule50_count() < 90)
                 return lastEval;
             else if (abs(lastEval) < MAXIMUM - maxDepth)
                 expected_score = lastEval;
