@@ -155,10 +155,10 @@ void GameState::fromFen(string fen) {
                 int upto = posCastlingRook(position == 'k', isBlack);
                 int kingpos = __builtin_ctzll(board.getMask(King * 2 + isBlack));
                 u64 rmask = directions[kingpos][upto] & board.getMask(Rook * 2 + isBlack);
-                if (position == 'r')
-                    pos = 63 ^ __builtin_clzll(rmask);
-                else
+                if (position == 'q')
                     pos = __builtin_ctzll(rmask);
+                else
+                    pos = 63 ^ __builtin_clzll(rmask);
             } else {
                 pos = isBlack * 56 + (position - 'a');
             }
