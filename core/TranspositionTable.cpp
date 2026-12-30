@@ -77,7 +77,7 @@ int preference(const infoScore& newentry, const infoScore& oldentry, int curAge)
     return absEntryScore(newentry, curAge) - absEntryScore(oldentry, curAge);
 }
 
-void Cluster::push(infoScore& entry, int curAge) {
+infoScore Cluster::push(infoScore& entry, int curAge) {
     int bestID = 0;
     int bestScore = -INT_MAX;
     for (int i = 0; i < clusterSize; i++) {
@@ -100,7 +100,9 @@ void Cluster::push(infoScore& entry, int curAge) {
         entry.depth + fracDepth * 2 * entry.tt_pv() >=
             entries[bestID].depth + fracDepth * entries[bestID].tt_pv() ||
         entries[bestID].typeNode() == Bound::Upper || entries[bestID].age() != entry.age())
-        entries[bestID] = entry;
+        // entries[bestID] = entry;
+        swap(entries[bestID], entry);
+    return entry.hash != entries[bestID].hash ? entry : infoScore{};
 }
 
 int transpositionTable::storedScore(int alpha, int beta, const infoScore& entry,
@@ -126,7 +128,18 @@ infoScore& transpositionTable::getEntry(const GameState& state, bool& ttHit) {
 
 const infoScore& transpositionTable::getEntry(const GameState& state, bool& ttHit) const {
     auto [index, hash] = getIndex(state, modulo);
-    return table[index].probe(hash, ttHit);
+    // return table[index].probe(hash, ttHit);
+    const infoScore& entry = table[index].probe(hash, ttHit);
+#ifdef DATAGEN
+    const u64 key = index << 16 | hash;
+    if (!ttHit && mayBeReplaced[key % mayBeReplaced.size()]) {
+        const auto it = replaced.find(key);
+        ttHit = it != replaced.end();
+        if (ttHit)
+            return it->second;
+    }
+#endif
+    return entry;
 }
 
 void transpositionTable::push(GameState& state, int score, u8 typeNode, Move move, uint16_t depth,
@@ -142,7 +155,15 @@ void transpositionTable::push(GameState& state, int score, u8 typeNode, Move mov
     info.setFlag(typeNode, age, is_pv);
     // if(table[index].hash != info.hash && table[index].depth >=
     // info.depth)return;
-    table[index].push(info, age);
+    // table[index].push(info, age);
+    _unused const infoScore old = table[index].push(info, age);
+#ifdef DATAGEN
+    if (old.depth > fdepth<5>) {
+        const u64 key = index << 16 | old.hash;
+        replaced[key] = old;
+        mayBeReplaced[key % mayBeReplaced.size()] = true;
+    }
+#endif
 }
 
 void transpositionTable::prefetch(const GameState& state) {
@@ -155,6 +176,10 @@ void transpositionTable::clearRange(u64 start, u64 end) {
 
 void transpositionTable::clear() {
     age = 0;
+#ifdef DATAGEN
+    replaced.clear();
+    fill(mayBeReplaced.begin(), mayBeReplaced.end(), false);
+#endif
     if (nbThreads == 1) {
         clearRange(0, modulo);
     } else {

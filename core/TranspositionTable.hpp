@@ -29,7 +29,7 @@ class Cluster {
     u8 padding[paddingSize];
     infoScore& probe(residualHash hash, bool& ttHit);
     const infoScore& probe(residualHash hash, bool& ttHit) const;
-    void push(infoScore& entry, int curAge);
+    infoScore push(infoScore& entry, int curAge);
 };
 static_assert(sizeof(Cluster) == clusterByte, "size of cluster should be 32");
 
@@ -48,6 +48,13 @@ class transpositionTable {
     int rewrite = 0;
     int place = 0;
     int age;
+#ifdef DATAGEN
+    // Entries deeper than 5 plies overwritten since the last clear
+    // getEntry falls back on them
+    unordered_map<u64, infoScore> replaced;
+    // Majority of lookups get nothing -> bitset uses low bits of key -> skips them without the map
+    vector<bool> mayBeReplaced = vector<bool>(1 << 23);
+#endif
     transpositionTable(size_t count);
 
     int storedScore(int alpha, int beta, const infoScore& entry, const int rootDist) const;

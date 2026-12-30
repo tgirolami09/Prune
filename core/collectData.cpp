@@ -129,7 +129,7 @@ int main(int argc, char** argv) {
     vector<string> fens;
     string curFen;
     u64 globseed = time(NULL);
-    printf("%ld\n", globseed);
+    printf("%llu\n", (unsigned long long)globseed);
     int limitNodes;
     if (argc > 3)
         limitNodes = atoi(argv[3]);
