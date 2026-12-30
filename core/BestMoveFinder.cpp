@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -519,8 +518,17 @@ int BestMoveFinder::negamax(usefull& ss, int depth, GameState& state, int alpha,
             firstMoveExtension -= (int)parameters.se_negext;
         }
     }
+    if (!isRoot && !excludedMove && ss.stack[rootDist - 1].static_score != INF &&
+        ss.stack[rootDist].static_score != INF &&
+        ss.stack[rootDist - 1].playedMove.capture == Piece::Void) {
+        auto update = -(ss.stack[rootDist - 1].static_score + ss.stack[rootDist].static_score);
+        ss.history.rawQuietBonus(ss.stack[rootDist - 1].playedMove,
+                                 ss.stack[rootDist - 2].playedMove, ss.stack[rootDist - 1].attacked,
+                                 state.enemyColor(), update);
+    }
     order.nbMoves =
         curgenerator.generateLegalMoves(state, inCheck, order.moves, order.dangerPositions);
+    ss.stack[rootDist].attacked = order.dangerPositions;
     if constexpr (isRoot) {
         assert(nbRootMoves > 0);
         for (int i = 0; i < nbRootMoves; i++) {
@@ -542,7 +550,7 @@ int BestMoveFinder::negamax(usefull& ss, int depth, GameState& state, int alpha,
         if (isRoot)
             ss.rootBest = rootMoves[0];
         ss.stack[rootDist].snap.save(state);
-        state.playMove(order.moves[0]);
+        ss.stack[rootDist].playedMove = state.playMove(order.moves[0]);
         transposition.prefetch(state);
         if (state.nfold(rootDist - 1)) {
             ss.stack[rootDist].snap.restore(state);

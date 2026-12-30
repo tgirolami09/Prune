@@ -23,6 +23,7 @@ class HelpOrdering {
     void malusMove(int depth, Move move, bool c, const GameState& state, u64 attacked);
 
    public:
+    void rawQuietBonus(ExpendedMove lastmove, ExpendedMove move, bool c, u64 attacked, int bonus);
     tunables parameters;
     void init(const tunables& parameters);
     void addKiller(Move move, int depth, int relDepth, bool c, const GameState& state,

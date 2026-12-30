@@ -41,6 +41,8 @@ class BestMoveFinder {
             Move searchedMoves[maxMoves];
             int static_score;
             int raw_eval;
+            ExpendedMove playedMove;
+            u64 attacked;
             PositionSnapshot snap;
         };
 

@@ -59,6 +59,14 @@ void HelpOrdering::bonusMove(int depth, Move move, bool c, const GameState& stat
                               [state.getPiece(move.from())][move.to()]);
     }
 }
+void HelpOrdering::rawQuietBonus(ExpendedMove lastmove, ExpendedMove move, bool c, u64 attacked,
+                                 int bonus) {
+    bool src_atk = attacked & (1ULL << move.move.from());
+    bool dst_atk = attacked & (1ULL << move.move.to());
+    updateHistory(bonus, history[c][move.move.from()][move.move.to()][src_atk][dst_atk]);
+    updateHistory(bonus,
+                  conthist[!c][lastmove.piece][lastmove.move.to()][c][move.piece][move.move.to()]);
+}
 
 void HelpOrdering::malusMove(int depth, Move move, bool c, const GameState& state, u64 attacked) {
     if (state.board.isTactical(move)) {
