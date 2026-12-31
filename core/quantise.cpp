@@ -10,7 +10,7 @@
 using namespace std;
 
 const float ftClip = 1.98F;
-const float outClip = 3.9F
+const float outClip = 3.9F;
 
 const int OB = BUCKET;
 const int IB = nbInputBuckets;
