@@ -51,7 +51,7 @@ const int L1 = 640;
 const int L2 = 16;
 const int L3 = 32;
 
-const int SCALE = 283;
+const int SCALE = 270;
 // clang-format off
 const int inputBuckets[32] = {
     0,  1,  2,  3,
