@@ -10,6 +10,7 @@
 using namespace std;
 
 const float ftClip = 1.98F;
+const float outClip = 3.9F
 
 const int OB = BUCKET;
 const int IB = nbInputBuckets;
@@ -22,8 +23,8 @@ const char zero = 0;  // for padding
 const float scaler = (float)QA / (1 << L1shift);
 
 template <typename T, int Q>
-T _quantise(float w) {
-    w = clamp(w, -ftClip, ftClip);
+T _quantise(float w, float clip = ftClip) {
+    w = clamp(w, -clip, clip);
     w = round(w * static_cast<float>(Q));
     if (is_same_v<T, int32_t>) {
         return static_cast<T>(w);
@@ -56,7 +57,7 @@ struct layer {
         if constexpr (isLast) {  // L3
             for (int o = 0; o < output; o++) {
                 for (int i = 0; i < input; i++) {
-                    T1 quantised = _quantise<T1, QC>(weights[i][output * id + o]);
+                    T1 quantised = _quantise<T1, QC>(weights[i][output * id + o], outClip);
                     fwrite(&quantised, sizeof(T1), 1, file);
                 }
             }
