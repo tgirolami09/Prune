@@ -14,7 +14,8 @@ void fastWrite(T data, FILE* file) {
 
 template <typename T>
 uint32_t fastRead(T& data, FILE* file) {
-    assert(fread(reinterpret_cast<char*>(&data), sizeof(data), 1, file));
+    __attribute__((unused)) auto c = fread(reinterpret_cast<char*>(&data), sizeof(data), 1, file);
+    assert(c);
     return data;
 }
 
